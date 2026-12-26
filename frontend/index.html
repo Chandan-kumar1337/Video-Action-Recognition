@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MotionSense — video action recognition</title>
+<link rel="icon" href="assets/icons/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i class="glow g1"></i><i class="glow g2"></i><i class="glow g3"></i><i class="beam b1"></i><i class="beam b2"></i><i class="beam b3"></i></div>
+<button id="menu" aria-label="Toggle menu" aria-expanded="false">☰</button>
+<aside id="side">
+  <a class="brand" href="#home"><img src="assets/icons/logo.svg" alt="" width="32">MotionSense</a>
+  <nav id="nav"></nav>
+  <a id="status" href="/health" target="_blank">Checking server…</a>
+</aside>
+<main>
+<section class="view hero" id="home">
+  <div>
+    <h1>SEE THE MOTION. UNDERSTAND THE ACTION.</h1>
+    <p>An intelligent video action recognition system designed to identify human activities through deep learning.</p>
+    <a class="btn" href="#studio">START ANALYZING</a> <a class="btn ghost" href="#how">EXPLORE THE PROJECT</a>
+  </div>
+  <div class="reel" aria-hidden="true"><i></i><i></i><i></i><i></i>
+    <svg viewBox="0 0 200 200"><path d="M112 42a12 12 0 1 0 .1 0M105 70L90 115l30 22-6 40M90 115l-18 30-34 8M103 76l-33 8-10 24M105 75l24 24 30-8"/></svg>
+  </div>
+</section>
+
+<section class="view" id="studio">
+  <h2>Analysis Studio</h2><p>Upload a short clip showing one action.</p>
+  <div class="showcase">
+    <h2 id="gtitle">WHAT CAN WE RECOGNIZE?</h2>
+    <p>Our AI recognizes 10 specific human activities. Explore the supported actions before uploading your video.</p>
+    <ul id="gallery" class="gallery" aria-labelledby="gtitle"></ul>
+  </div>
+  <p class="note"><b aria-hidden="true">i</b><span>Before you upload: This model is trained to recognize only the 10 activities shown above. Videos containing other activities may still receive a prediction, but that prediction may not be accurate.</span></p>
+  <label id="drop" class="card" tabindex="0"><b>Drop a video here</b><span>or browse files</span><small id="hint"></small><input id="input" type="file" hidden></label>
+  <div id="preview" class="card" hidden>
+    <video id="video" controls playsinline></video>
+    <p><b id="name"></b><br><small id="duration"></small></p>
+    <button class="btn ghost" id="remove">Remove video</button>
+  </div>
+  <p id="error" role="alert"></p>
+  <button class="btn" id="analyze" disabled>Analyze video</button>
+  <div id="loading" hidden aria-live="polite"><div class="scan"></div><b id="stage"></b><small>These messages are indicative, not live progress.</small></div>
+</section>
+
+<section class="view" id="results">
+  <h2>Results</h2>
+  <div id="empty" class="card"><p>No prediction yet. Analyze a video to see its scores here.</p><a class="btn" href="#studio">Choose a video</a></div>
+  <div id="output" hidden>
+    <div class="grid">
+      <div class="card primary"><div id="ring"><b id="conf"></b></div><div><small>Prediction complete</small><h3 id="label"></h3><small>Confidence among the 10 supported actions only.</small></div></div>
+      <div class="card"><video id="resultVideo" controls playsinline></video><small id="resultName"></small></div>
+    </div>
+    <h3>Top 3 predictions</h3><div id="top" class="grid three"></div>
+    <h3>All class probabilities</h3><div id="bars" class="card"></div>
+    <a class="btn" href="#studio" id="again">Analyze another video</a> <button class="btn ghost" id="clear">Clear results</button>
+  </div>
+</section>
+
+<section class="view" id="how">
+  <h2>How It Works</h2><p>From a video to one action label, in seven steps.</p>
+  <ol class="steps">
+    <li><b>Video input</b>You upload a video.</li>
+    <li><b>Frame extraction</b>OpenCV samples 16 evenly spaced frames.</li>
+    <li><b>Preprocessing</b>Frames become RGB, 224 × 224, scaled to 0–1 and normalized with ImageNet statistics.</li>
+    <li><b>Feature extraction</b>MobileNetV2 turns each frame into 1280 numbers.</li>
+    <li><b>Temporal analysis</b>A two-layer BiLSTM reads the 16 vectors in order.</li>
+    <li><b>Classification</b>A fully connected layer scores 10 actions.</li>
+    <li><b>Final prediction</b>Softmax turns scores into probabilities; the highest wins.</li>
+  </ol>
+  <div class="grid">
+    <div class="card"><h3>MobileNetV2: what is in a frame</h3><div class="flow"><span>Frame 224×224×3</span><span>MobileNetV2</span><span>1280 features</span></div><p>Spatial information: shapes, objects and posture within a single image.</p></div>
+    <div class="card"><h3>BiLSTM: how it changes</h3><div class="flow"><span>Frame 1</span><span>⇄</span><span>Frame 2</span><span>⇄</span><span>…</span><span>⇄</span><span>Frame 16</span></div><p>Temporal information: one pass reads forward, one backward. Their final states (256 + 256) form a 512-value summary.</p></div>
+  </div>
+  <div class="flow card"><span>Video</span><span>16 frames</span><span>16 × 1280 features</span><span>512 values</span><span>10 probabilities</span></div>
+</section>
+
+<section class="view" id="about">
+  <h2>About the project</h2>
+  <p>MotionSense recognizes human actions in video. The objective is to combine what each frame shows with how it changes over time.</p>
+  <div class="grid three">
+    <div class="card stat"><b>16</b>frames per video</div><div class="card stat"><b>1280</b>features per frame</div><div class="card stat"><b>10</b>action classes</div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Model architecture</h3><p>MobileNetV2 (classifier removed) feeds a 2-layer bidirectional LSTM with 256 hidden units per direction, dropout and a linear layer.</p></div>
+    <div class="card"><h3>Technology stack</h3><p>PyTorch and torchvision for the model, OpenCV for frames, FastAPI and Uvicorn for the API, HTML, CSS and JavaScript for this interface.</p></div>
+    <div class="card"><h3>Workflow</h3><p>Upload, sample frames, extract features, analyze the sequence, classify.</p></div>
+    <div class="card"><h3>Dataset and evaluation</h3><p>The project files define ten classes. They do not record the dataset source, its size or accuracy results.</p></div>
+  </div>
+  <h3>Supported actions</h3>
+  <div class="flow chips"><span>Basketball</span><span>Biking</span><span>CricketShot</span><span>FrontCrawl</span><span>JumpingJack</span><span>Lunges</span><span>PullUps</span><span>PushUps</span><span>TennisSwing</span><span>WalkingWithDog</span></div>
+</section>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

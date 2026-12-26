@@ -1,8 +1,9 @@
-
-torch
-torchvision
-gradio
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.8.0+cpu
+torchvision==0.23.0+cpu
+fastapi
+uvicorn
+python-multipart
 opencv-python-headless
 numpy
 Pillow
-
